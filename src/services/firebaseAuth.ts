@@ -11,6 +11,7 @@ import {
   updatePassword,
   reauthenticateWithCredential,
   EmailAuthProvider,
+  signOut,
 } from 'firebase/auth';
 import type { GoogleUserProfile, AuthTokens } from '@/types/auth';
 
@@ -42,6 +43,7 @@ export async function signInWithEmail(
 ): Promise<{
   profile: GoogleUserProfile;
   tokens: AuthTokens;
+  emailVerified: boolean;
 }> {
   const userCredential = await signInWithEmailAndPassword(auth, email.trim(), pass);
   const user = userCredential.user;
@@ -57,7 +59,7 @@ export async function signInWithEmail(
     expiresAt: Date.now() + 3600 * 1000,
   };
 
-  return { profile, tokens };
+  return { profile, tokens, emailVerified: user.emailVerified };
 }
 
 export async function signUpWithEmail(
@@ -67,6 +69,7 @@ export async function signUpWithEmail(
 ): Promise<{
   profile: GoogleUserProfile;
   tokens: AuthTokens;
+  emailVerified: boolean;
 }> {
   const userCredential = await createUserWithEmailAndPassword(auth, email.trim(), pass);
   const user = userCredential.user;
@@ -91,7 +94,7 @@ export async function signUpWithEmail(
     expiresAt: Date.now() + 3600 * 1000,
   };
 
-  return { profile, tokens };
+  return { profile, tokens, emailVerified: user.emailVerified };
 }
 
 export async function resendVerificationEmail(): Promise<void> {
@@ -111,6 +114,51 @@ export async function reloadCurrentUser(): Promise<boolean> {
   if (!user) return false;
   await user.reload();
   return user.emailVerified;
+}
+
+export async function checkEmailVerificationAndRefresh(): Promise<{
+  verified: boolean;
+  profile: GoogleUserProfile;
+  tokens: AuthTokens;
+} | null> {
+  const user = auth.currentUser;
+  if (!user) return null;
+  await user.reload();
+  if (!user.emailVerified) {
+    return {
+      verified: false,
+      profile: {
+        id: user.uid,
+        email: user.email || '',
+        name: user.displayName || (user.email ? user.email.split('@')[0] : 'User'),
+      },
+      tokens: {
+        accessToken: await user.getIdToken(),
+        expiresAt: Date.now() + 3600 * 1000,
+      },
+    };
+  }
+  const freshToken = await user.getIdToken(true);
+  return {
+    verified: true,
+    profile: {
+      id: user.uid,
+      email: user.email || '',
+      name: user.displayName || (user.email ? user.email.split('@')[0] : 'User'),
+    },
+    tokens: {
+      accessToken: freshToken,
+      expiresAt: Date.now() + 3600 * 1000,
+    },
+  };
+}
+
+export async function signOutFirebase(): Promise<void> {
+  try {
+    await signOut(auth);
+  } catch (err) {
+    console.warn('Firebase signOut notice:', err);
+  }
 }
 
 export async function sendPasswordReset(email: string): Promise<void> {

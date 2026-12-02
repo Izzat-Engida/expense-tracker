@@ -24,10 +24,16 @@ import {
 import { useLedgerStore } from '@/stores/ledgerStore';
 import { useSyncStore } from '@/stores/syncStore';
 
+interface PendingVerification {
+  email: string;
+  password: string;
+}
+
 interface AuthState {
   accounts: GoogleAccount[];
   activeAccount: GoogleAccount | null;
   pendingAccount: GoogleAccount | null;
+  pendingVerification: PendingVerification | null;
   isAuthenticated: boolean;
   isInitialized: boolean;
   biometricHardwareAvailable: boolean;
@@ -71,6 +77,7 @@ interface AuthActions {
   removeAccount: (accountId: string) => Promise<void>;
   deleteAccount: (accountId: string) => Promise<void>;
   lockSession: () => void;
+  setPendingVerification: (pending: PendingVerification | null) => void;
 }
 
 type AuthStore = AuthState & AuthActions;
@@ -79,9 +86,12 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   accounts: [],
   activeAccount: null,
   pendingAccount: null,
+  pendingVerification: null,
   isAuthenticated: false,
   isInitialized: false,
   biometricHardwareAvailable: false,
+
+  setPendingVerification: (pending) => set({ pendingVerification: pending }),
 
   initAuth: async () => {
     try {
@@ -200,6 +210,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       accounts: updatedAccounts,
       activeAccount: readyAccount,
       pendingAccount: null,
+      pendingVerification: null,
       isAuthenticated: true,
     });
 
@@ -279,6 +290,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       accounts: updatedAccounts,
       activeAccount: readyAccount,
       pendingAccount: null,
+      pendingVerification: null,
       isAuthenticated: true,
     });
   },

@@ -1,56 +1,87 @@
-# Welcome to your Expo app 👋
+# 余白 Yohaku
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+> *Less noise. More intention.*
 
-## Get started
+Yohaku (**余白**) is an offline-first personal expense, budget, and wishlist ledger built with Expo, React Native, SQLite, and Firebase.
 
-1. Install dependencies
+---
+
+## Features
+
+- **Daily Ledger & Budgets** — Track expenses, income, and monthly budgets with categorized spending and full ledger history.
+- **Overview & Charts** — Visual spending breakdowns using donut, trend line, and vertical bar charts.
+- **Wishlist Goals** — Save toward specific goals and track progress alongside your daily spending.
+- **Offline-First Multi-Account Storage** — Every profile gets an isolated local SQLite database (`expo-sqlite`) with a sync outbox queue:
+  - **Guest Mode:** 100% local on-device ledger with no cloud account required.
+  - **Cloud Accounts:** Firebase Authentication (with email verification before saving/syncing and password reset) and Firestore sync across devices.
+- **Device Security** — Per-account password/PIN lock stored as a salted SHA-256 hash in `expo-secure-store`, plus optional Face ID / fingerprint unlock (`expo-local-authentication`).
+- **Themes & Export** — Light (*washi paper*), Dark (*sumi charcoal*), and System themes, plus CSV export.
+
+---
+
+## Tech Stack
+
+- **Framework:** Expo (`~58.0.25`), Expo Router, React Native, TypeScript
+- **State:** Zustand
+- **Local Storage & Security:** `expo-sqlite`, `expo-secure-store`, `expo-local-authentication`, `expo-crypto`
+- **Backend & Sync:** Firebase Auth & Cloud Firestore
+- **UI & Motion:** `react-native-reanimated`, `react-native-svg`, `react-native-keyboard-controller`
+
+---
+
+## Getting Started
+
+1. **Install dependencies**
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. **Configure environment variables**
+
+   Copy `.env.example` to `.env.local` and fill in your Firebase project credentials (and optional Google OAuth client IDs):
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+3. **Start the development server**
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+   Or build and run natively:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+   ```bash
+   npm run android
+   npm run ios
+   ```
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+---
 
-## Get a fresh project
+## Project Structure
 
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+src/
+├── app/                 # Expo Router screens & layouts
+│   ├── (auth)/          # Onboarding, login, email verification, unlock & account picker
+│   ├── (tabs)/          # Home ledger, overview, wishlist, and settings
+│   └── modals/          # Add expense, income/budget, sync status, ledger history
+├── components/          # Reusable UI primitives and charts
+├── constants/           # Theme palettes (light/dark) and typography
+├── db/                  # SQLite client, schema, types, and sync outbox
+├── hooks/               # Custom React hooks
+├── services/            # Auth, Firebase Auth, and Firestore sync services
+├── stores/              # Zustand stores (auth, ledger, sync, settings, alerts)
+└── utils/               # Haptics and CSV export helpers
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+---
 
-### Other setup steps
+## Checks
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npx tsc --noEmit
+npx expo lint
+```

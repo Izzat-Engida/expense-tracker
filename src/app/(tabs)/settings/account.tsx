@@ -685,13 +685,17 @@ export default function AccountSettings() {
       <Modal
         visible={modalType !== 'none'}
         transparent
-        animationType="fade"
+        animationType="slide"
         onRequestClose={closeModal}
       >
         <KeyboardAvoidingView
-          style={styles.modalOverlay}
+          style={[styles.modalOverlay, { backgroundColor: colors.overlay }]}
+          behavior="padding"
+          automaticOffset
         >
           <View style={[styles.modalCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.sheetHandle, { backgroundColor: colors.border }]} />
+
             {/* Modal Header */}
             <View style={styles.modalHeaderRow}>
               <View style={{ flex: 1 }}>
@@ -700,21 +704,26 @@ export default function AccountSettings() {
                   {modalType === 'email' && 'Update email'}
                   {modalType === 'password' && (activeAccount?.isLocal ? 'Change passcode' : 'Change password')}
                 </AppText>
-                <AppText variant="caption" color={colors.textSecondary}>
+                <AppText variant="caption" color={colors.textSecondary} style={styles.modalSubtitle}>
                   {modalType === 'name' && 'Set a new display name for your profile.'}
                   {modalType === 'email' && 'Update your cloud sync email address.'}
-                  {modalType === 'password' && 'Enter your current password and choose a new one.'}
+                  {modalType === 'password' &&
+                    (activeAccount?.isLocal
+                      ? 'Enter your current passcode and choose a new one.'
+                      : 'Enter your current password and choose a new one.')}
                 </AppText>
               </View>
               <TouchableOpacity
                 onPress={closeModal}
                 disabled={isSubmitting}
-                style={styles.closeBtn}
+                style={[styles.closeBtn, { backgroundColor: colors.cardElevated }]}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
-                <AppText style={{ fontSize: 16, color: colors.textSecondary }}>✕</AppText>
+                <AppText style={{ fontSize: 13, color: colors.textSecondary }}>✕</AppText>
               </TouchableOpacity>
             </View>
+
+            <View style={[styles.modalDivider, { backgroundColor: colors.divider }]} />
 
             <ScrollView bounces={false} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               {/* Form: Username */}
@@ -1179,24 +1188,29 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(20, 24, 22, 0.45)',
-    justifyContent: 'center',
-    paddingHorizontal: 20,
+    justifyContent: 'flex-end',
   },
   modalCard: {
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 18,
-    gap: 14,
-    maxHeight: '85%',
-    maxWidth: 360,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 28,
+    gap: 12,
+    maxHeight: '88%',
     width: '100%',
+    maxWidth: 480,
     alignSelf: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+  },
+  sheetHandle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    alignSelf: 'center',
+    marginBottom: 4,
   },
   modalHeaderRow: {
     flexDirection: 'row',
@@ -1205,12 +1219,21 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   modalTitle: {
-    fontSize: 20,
+    fontSize: 22,
     marginBottom: 2,
+  },
+  modalSubtitle: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  modalDivider: {
+    height: StyleSheet.hairlineWidth,
+    width: '100%',
   },
   closeBtn: {
     width: 28,
     height: 28,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1276,11 +1299,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   input: {
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 10,
     borderWidth: 1,
-    fontSize: 14,
+    fontSize: 15,
   },
   forgotLink: {
     alignSelf: 'flex-start',
@@ -1288,15 +1311,10 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   saveBtn: {
-    paddingVertical: 11,
-    borderRadius: 8,
+    paddingVertical: 13,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 6,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 2,
+    marginTop: 8,
   },
 });

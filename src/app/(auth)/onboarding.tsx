@@ -24,7 +24,8 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 export default function OnboardingScreen() {
   const router = useRouter();
   const { colors } = useThemeColors();
-  const startAccountOnboarding = useAuthStore((s) => s.startAccountOnboarding);
+  const signInExistingAccount = useAuthStore((s) => s.signInExistingAccount);
+  const setPendingVerification = useAuthStore((s) => s.setPendingVerification);
   const startLocalAccountOnboarding = useAuthStore((s) => s.startLocalAccountOnboarding);
 
   const [isProcessing, setIsProcessing] = useState(false);
@@ -64,19 +65,17 @@ export default function OnboardingScreen() {
     triggerAuthHaptic.medium();
     setIsProcessing(true);
     try {
-      const res = await signUpWithEmail(trimmedEmail, password.trim(), true);
-      await startAccountOnboarding(res.profile, res.tokens);
-      triggerAuthHaptic.success();
-      Alert.alert(
-        'Account Created',
-        `A verification link has been sent to ${trimmedEmail}.\n\nPlease check your inbox and tap the link to verify your email.`,
-        [
-          {
-            text: 'Continue',
-            onPress: () => router.push('/(auth)/setup-password'),
-          },
-        ]
-      );
+      const trimmedPassword = password.trim();
+      const res = await signUpWithEmail(trimmedEmail, trimmedPassword, true);
+      if (res.emailVerified) {
+        await signInExistingAccount(res.profile, res.tokens, trimmedPassword);
+        triggerAuthHaptic.success();
+        router.replace('/(tabs)');
+      } else {
+        setPendingVerification({ email: trimmedEmail, password: trimmedPassword });
+        triggerAuthHaptic.success();
+        router.push('/(auth)/verify-email');
+      }
     } catch (err: any) {
       if (err?.code === 'auth/email-already-in-use') {
         Alert.alert(

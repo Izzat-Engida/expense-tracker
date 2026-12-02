@@ -29,6 +29,7 @@ export default function LoginScreen() {
   const router = useRouter();
   const { colors } = useThemeColors();
   const signInExistingAccount = useAuthStore((s) => s.signInExistingAccount);
+  const setPendingVerification = useAuthStore((s) => s.setPendingVerification);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -91,6 +92,12 @@ export default function LoginScreen() {
     setIsProcessing(true);
     try {
       const res = await signInWithEmail(trimmedEmail, password);
+      if (!res.emailVerified) {
+        setPendingVerification({ email: trimmedEmail, password });
+        triggerAuthHaptic.selection();
+        router.push('/(auth)/verify-email');
+        return;
+      }
       await signInExistingAccount(res.profile, res.tokens, password);
       triggerAuthHaptic.success();
       router.replace('/(tabs)');
@@ -286,6 +293,9 @@ export default function LoginScreen() {
       >
         <KeyboardAvoidingView
           style={styles.modalOverlay}
+          behavior="padding"
+          automaticOffset
+          keyboardVerticalOffset={24}
         >
           <View style={[styles.modalCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.modalHeaderRow}>
